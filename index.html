@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบข้อมูลสารสนเทศผู้เรียนและรายวิชา ข้อ 2.1</title>
+  <style>
+    :root{
+      --primary:#0f4c81;
+      --secondary:#2aa7c9;
+      --accent:#f7b84b;
+      --bg:#f4f8fb;
+      --card:#ffffff;
+      --text:#183247;
+      --muted:#637789;
+      --danger:#c0392b;
+      --success:#18864b;
+      --border:#d8e4ec;
+      --shadow:0 10px 28px rgba(15,76,129,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Noto Sans Thai","Tahoma",sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,#eef8fb 0,#f7fbfd 45%,#f4f8fb 100%);
+    }
+    header{
+      background:linear-gradient(135deg,var(--primary),#17679d 55%,var(--secondary));
+      color:white;
+      padding:22px 18px;
+      box-shadow:var(--shadow);
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    .header-inner{max-width:1400px;margin:auto;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    h1{font-size:clamp(20px,3vw,32px);margin:0 0 4px}
+    .subtitle{opacity:.9;font-size:14px}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+    button,.btn{
+      border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;
+      transition:.2s;display:inline-flex;align-items:center;gap:7px
+    }
+    button:hover,.btn:hover{transform:translateY(-1px)}
+    .btn-light{background:white;color:var(--primary)}
+    .btn-accent{background:var(--accent);color:#573800}
+    .btn-danger{background:#ffe9e6;color:var(--danger)}
+    .btn-success{background:#def7e8;color:var(--success)}
+    .layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px}
+    aside{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow);
+      position:sticky;top:116px;height:calc(100vh - 135px);overflow:auto
+    }
+    .school-box{padding:12px;background:#f3f9fc;border-radius:12px;margin-bottom:12px}
+    .school-box input{margin-top:6px}
+    .nav-btn{
+      width:100%;text-align:left;background:transparent;color:var(--text);padding:10px;border-radius:10px;margin:3px 0;
+      font-weight:600;align-items:flex-start
+    }
+    .nav-btn:hover{background:#edf7fb}
+    .nav-btn.active{background:linear-gradient(90deg,#dff3fa,#eef9fc);color:var(--primary);box-shadow:inset 4px 0 var(--secondary)}
+    .num{
+      min-width:28px;height:28px;border-radius:50%;background:#dceef6;color:var(--primary);
+      display:inline-flex;align-items:center;justify-content:center;font-weight:800
+    }
+    main{min-width:0}
+    .section{display:none}
+    .section.active{display:block}
+    .section-card{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px
+    }
+    .section-title{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+    .section-title h2{margin:0;font-size:clamp(20px,2.5vw,28px);color:var(--primary)}
+    .hint{color:var(--muted);margin:6px 0 16px;line-height:1.65}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .col-12{grid-column:span 12}.col-6{grid-column:span 6}.col-4{grid-column:span 4}.col-3{grid-column:span 3}
+    label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+    input,select,textarea{
+      width:100%;border:1px solid var(--border);border-radius:9px;padding:9px 10px;font:inherit;color:var(--text);background:white
+    }
+    textarea{min-height:84px;resize:vertical}
+    input:focus,select:focus,textarea:focus{outline:3px solid rgba(42,167,201,.16);border-color:var(--secondary)}
+    .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px}
+    table{border-collapse:collapse;width:100%;min-width:1100px;background:white}
+    th,td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:7px;vertical-align:top}
+    th{background:#eaf5fa;color:var(--primary);position:sticky;top:0;z-index:2;font-size:13px}
+    td input,td select,td textarea{min-width:110px;border-radius:6px;padding:7px}
+    td textarea{min-height:58px}
+    .student-name{min-width:170px}
+    .small{font-size:12px;color:var(--muted)}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .status{
+      position:fixed;right:18px;bottom:18px;background:#163d59;color:white;padding:10px 14px;border-radius:10px;
+      opacity:0;pointer-events:none;transition:.3s;z-index:50
+    }
+    .status.show{opacity:1}
+    .summary-box{background:#f7fbfd;border:1px dashed #9ecadb;border-radius:12px;padding:14px;margin-top:12px}
+    .progress{height:10px;background:#e7eef2;border-radius:999px;overflow:hidden;margin-top:8px}
+    .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--secondary),var(--primary))}
+    .privacy{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+    @media(max-width:1000px){
+      .layout{grid-template-columns:1fr}
+      aside{position:relative;top:0;height:auto}
+      .nav-list{display:grid;grid-template-columns:repeat(2,1fr)}
+      .col-6,.col-4,.col-3{grid-column:span 12}
+    }
+    @media(max-width:620px){
+      .layout{padding:10px}
+      .nav-list{grid-template-columns:1fr}
+      header{position:relative}
+      .section-card{padding:14px}
+    }
+    @media print{
+      header,aside,.toolbar,.no-print,.status{display:none!important}
+      body{background:white}
+      .layout{display:block;padding:0;max-width:none}
+      .section{display:block!important;page-break-after:always}
+      .section-card{box-shadow:none;border:0}
+      input,select,textarea{border:0;padding:0}
+      .table-wrap{overflow:visible;border:0}
+      table{min-width:0;font-size:10px}
+      th{position:static}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>ระบบข้อมูลสารสนเทศผู้เรียนและรายวิชา</h1>
+      
+    </div>
+    <div class="top-actions">
+      <button class="btn-light" onclick="saveNow()">💾 บันทึก</button>
+      <button class="btn-light" onclick="exportData()">⬇️ ส่งออกข้อมูล</button>
+      <label class="btn btn-light" for="importFile">⬆️ นำเข้าข้อมูล</label>
+      <input id="importFile" type="file" accept=".json" hidden />
+      <button class="btn-accent" onclick="window.print()">🖨️ พิมพ์ / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="school-box">
+      <label>ชื่อสถานศึกษา</label><input data-global="school" placeholder="กรอกชื่อโรงเรียน">
+      <label style="margin-top:8px">ชื่อครูผู้สอน</label><input data-global="teacher" placeholder="กรอกชื่อ-สกุล">
+      <div class="grid" style="margin-top:8px">
+        <div class="col-6"><label>ชั้น</label><input data-global="grade" placeholder="เช่น ป.3"></div>
+        <div class="col-6"><label>ภาคเรียน/ปี</label><input data-global="term" placeholder="1/2569"></div>
+      </div>
+    </div>
+    <div class="nav-list" id="navList"></div>
+    <div class="summary-box">
+      <b>ความครบถ้วนของข้อมูล</b>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div id="progressText" class="small" style="margin-top:6px">0%</div>
+    </div>
+    <div class="privacy">⚠️ ข้อมูลผู้เรียนเป็นข้อมูลส่วนบุคคล ควรใช้เฉพาะงานราชการและปกปิดข้อมูลสำคัญก่อนเผยแพร่</div>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<div class="status" id="status">บันทึกแล้ว</div>
+
+<script>
+const STUDENT_COUNT = 21;
+const STORAGE_KEY = "student_info_2_1_v1";
+
+const sections = [
+  {
+    title:"ข้อมูลผู้เรียนรายบุคคล",
+    desc:"บันทึกข้อมูลพื้นฐาน ความพร้อม และข้อมูลที่จำเป็นต่อการจัดการเรียนรู้",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["no","เลขที่","number"],["gender","เพศ","select:ชาย|หญิง|อื่น ๆ"],
+      ["age","อายุ","number"],["guardian","ผู้ปกครอง","text"],["phone","เบอร์ติดต่อ","text"],
+      ["health","สุขภาพ/ข้อควรระวัง","textarea"],["interest","ความสนใจ","textarea"],
+      ["device","อุปกรณ์/อินเทอร์เน็ต","select:พร้อม|ไม่พร้อม|มีข้อจำกัด"],["note","หมายเหตุ","textarea"]
+    ]
+  },
+  {
+    title:"แบบวิเคราะห์ผู้เรียนรายบุคคล",
+    desc:"วิเคราะห์จุดเด่น ปัญหา ความต้องการจำเป็น และแนวทางช่วยเหลือผู้เรียนแต่ละคน",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["strength","จุดเด่น","textarea"],["problem","ปัญหาที่พบ","textarea"],
+      ["need","ความต้องการพัฒนา","textarea"],["learningStyle","รูปแบบการเรียนรู้ที่เหมาะสม","textarea"],
+      ["support","แนวทางช่วยเหลือ/ส่งเสริม","textarea"],["followup","ผลการติดตาม","textarea"]
+    ]
+  },
+  {
+    title:"แบบประเมินก่อนเรียน",
+    desc:"บันทึกผลประเมินพื้นฐานด้านการฟัง พูด อ่าน เขียน และคำศัพท์",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["listening","ฟัง (10)","number"],["speaking","พูด (10)","number"],
+      ["reading","อ่าน (10)","number"],["writing","เขียน (10)","number"],["vocab","คำศัพท์ (10)","number"],
+      ["total","รวม (50)","auto-pre"],["level","ระดับ","auto-level"],["remark","หมายเหตุ","text"]
+    ]
+  },
+  {
+    title:"ตารางสรุปผลการประเมินก่อนเรียน",
+    desc:"สรุปภาพรวมคะแนน จุดที่ควรพัฒนา และแนวทางวางแผนการสอน",
+    type:"summary",
+    fields:[
+      ["testDate","วันที่ประเมิน","date"],["criteria","เกณฑ์ผ่าน (%)","number"],["avg","คะแนนเฉลี่ยรวม","number"],
+      ["pass","จำนวนผ่านเกณฑ์","number"],["notPass","จำนวนไม่ผ่านเกณฑ์","number"],["strongSkill","ทักษะที่เด่น","textarea"],
+      ["weakSkill","ทักษะที่ควรพัฒนา","textarea"],["analysis","สรุปผลการวิเคราะห์","textarea"],
+      ["plan","แนวทางนำผลไปใช้วางแผน","textarea"]
+    ]
+  },
+  {
+    title:"ตารางแบ่งกลุ่มผู้เรียน",
+    desc:"จัดกลุ่มตามความสามารถและกำหนดกิจกรรมที่เหมาะสมกับผู้เรียน",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["group","กลุ่ม","select:เก่ง|ปานกลาง|ต้องส่งเสริม|ช่วยเหลือเฉพาะด้าน"],
+      ["reason","เหตุผล/ข้อมูลประกอบ","textarea"],["activity","กิจกรรมที่เหมาะสม","textarea"],
+      ["peer","เพื่อนช่วยเพื่อน/คู่เรียน","text"],["result","ผลการติดตาม","textarea"]
+    ]
+  },
+  {
+    title:"โครงสร้างรายวิชาและกำหนดการสอน",
+    desc:"บันทึกหน่วยการเรียนรู้ ตัวชี้วัด เวลา ชิ้นงาน และการประเมิน",
+    type:"rows",
+    rowCount:12,
+    columns:[
+      ["unit","หน่วยการเรียนรู้","text"],["standard","มาตรฐาน/ตัวชี้วัด","textarea"],["content","สาระสำคัญ","textarea"],
+      ["hours","เวลา (ชม.)","number"],["task","ชิ้นงาน/ภาระงาน","textarea"],["media","สื่อ/แหล่งเรียนรู้","textarea"],
+      ["assessment","วิธีประเมิน","textarea"],["schedule","ช่วงเวลาสอน","text"]
+    ]
+  },
+  {
+    title:"แบบบันทึกคะแนนรายวิชา",
+    desc:"บันทึกคะแนนระหว่างเรียน ชิ้นงาน ทักษะ และหลังเรียน",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["worksheet","ใบงาน (20)","number"],["activity","กิจกรรม (20)","number"],
+      ["speaking","พูด (15)","number"],["reading","อ่าน (15)","number"],["writing","เขียน (10)","number"],
+      ["posttest","หลังเรียน (20)","number"],["total","รวม (100)","auto-grade"],["grade","ระดับผล","auto-grade-label"],
+      ["remark","หมายเหตุ","text"]
+    ]
+  },
+  {
+    title:"แบบประเมินทักษะภาษาอังกฤษ",
+    desc:"ประเมินการฟัง พูด อ่าน และเขียนตามเกณฑ์ 1–4 คะแนน",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["listening","การฟัง (4)","number"],["pronunciation","การออกเสียง (4)","number"],
+      ["fluency","ความคล่อง (4)","number"],["vocabulary","คำศัพท์ (4)","number"],["reading","การอ่าน (4)","number"],
+      ["writing","การเขียน (4)","number"],["confidence","ความมั่นใจ (4)","number"],["total","รวม (28)","auto-skill"],
+      ["suggestion","ข้อเสนอแนะ","textarea"]
+    ]
+  },
+  {
+    title:"แบบบันทึกหลังการจัดการเรียนรู้",
+    desc:"บันทึกผลการสอน ปัญหา วิธีแก้ไข และแนวทางปรับปรุงในแต่ละแผน",
+    type:"rows",
+    rowCount:12,
+    columns:[
+      ["plan","แผน/หน่วย","text"],["date","วันที่","date"],["attendance","เข้าเรียน/ทั้งหมด","text"],
+      ["passed","ผ่านจุดประสงค์","number"],["notPassed","ไม่ผ่าน","number"],["success","ผลสำเร็จ","textarea"],
+      ["problem","ปัญหาที่พบ","textarea"],["solution","แนวทางแก้ไข","textarea"],["next","ปรับปรุงครั้งต่อไป","textarea"]
+    ]
+  },
+  {
+    title:"แบบบันทึกการสอนซ่อมเสริม",
+    desc:"ติดตามผู้เรียนที่ยังไม่ผ่านเกณฑ์ พร้อมผลก่อนและหลังการพัฒนา",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["problem","ปัญหา/ทักษะที่ต้องพัฒนา","textarea"],["method","กิจกรรมซ่อมเสริม","textarea"],
+      ["period","ระยะเวลา","text"],["before","คะแนนก่อน","number"],["after","คะแนนหลัง","number"],
+      ["progress","ความก้าวหน้า","auto-diff"],["result","ผลการช่วยเหลือ","textarea"],["next","แนวทางต่อเนื่อง","textarea"]
+    ]
+  },
+  {
+    title:"ตารางเปรียบเทียบผลก่อนและหลังพัฒนา",
+    desc:"เปรียบเทียบคะแนนและแสดงความก้าวหน้าของผู้เรียนรายบุคคล",
+    type:"students",
+    columns:[
+      ["name","ชื่อ-สกุล","text"],["before","ก่อนพัฒนา","number"],["after","หลังพัฒนา","number"],
+      ["diff","เพิ่มขึ้น","auto-diff"],["percent","ร้อยละพัฒนา","auto-percent"],["status","ผล","auto-status"],
+      ["evidence","หลักฐาน/ชิ้นงาน","text"],["remark","หมายเหตุ","textarea"]
+    ]
+  },
+  {
+    title:"รายงานสรุปผลการพัฒนาผู้เรียน",
+    desc:"สรุปผลการดำเนินงาน ข้อมูลเชิงปริมาณ เชิงคุณภาพ และข้อเสนอแนะ",
+    type:"report",
+    fields:[
+      ["title","ชื่อโครงการ/หน่วย/กิจกรรม","text"],["period","ระยะเวลาดำเนินการ","text"],["target","กลุ่มเป้าหมาย","text"],
+      ["objective","วัตถุประสงค์","textarea"],["method","กระบวนการดำเนินงาน","textarea"],["quantitative","ผลเชิงปริมาณ","textarea"],
+      ["qualitative","ผลเชิงคุณภาพ","textarea"],["success","ปัจจัยความสำเร็จ","textarea"],["problem","ปัญหาและอุปสรรค","textarea"],
+      ["recommendation","ข้อเสนอแนะ/แนวทางพัฒนาต่อ","textarea"],["evidence","รายการหลักฐานประกอบ","textarea"],
+      ["reportDate","วันที่รายงาน","date"]
+    ]
+  }
+];
+
+let state = loadState();
+
+function defaultState(){
+  const s = {globals:{school:"",teacher:"",grade:"",term:""}, sections:[]};
+  sections.forEach((sec, idx)=>{
+    if(sec.type==="students"){
+      const rows = Array.from({length:STUDENT_COUNT},(_,i)=>({name:"", no:i+1}));
+      s.sections.push({rows});
+    }else if(sec.type==="rows"){
+      s.sections.push({rows:Array.from({length:sec.rowCount},()=>({}))});
+    }else{
+      s.sections.push({fields:{}});
+    }
+  });
+  return s;
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  }catch(e){return defaultState()}
+}
+function saveState(silent=true){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateProgress();
+  if(!silent) toast("บันทึกข้อมูลเรียบร้อยแล้ว");
+}
+function saveNow(){ saveState(false); }
+function toast(msg){
+  const el=document.getElementById("status"); el.textContent=msg; el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),1800);
+}
+function buildNav(){
+  const nav=document.getElementById("navList");
+  nav.innerHTML=sections.map((s,i)=>`<button class="nav-btn ${i===0?'active':''}" onclick="showSection(${i})">
+    <span class="num">${i+1}</span><span>${s.title}</span></button>`).join("");
+}
+function fieldHTML(id,type,value="",attrs=""){
+  value = value ?? "";
+  if(type==="textarea") return `<textarea data-path="${id}" ${attrs}>${escapeHtml(value)}</textarea>`;
+  if(type.startsWith("select:")){
+    const opts=type.replace("select:","").split("|");
+    return `<select data-path="${id}" ${attrs}><option value="">-- เลือก --</option>${opts.map(o=>`<option ${o==value?'selected':''}>${o}</option>`).join("")}</select>`;
+  }
+  if(type.startsWith("auto-")) return `<input data-path="${id}" value="${escapeAttr(value)}" readonly class="auto-field">`;
+  return `<input type="${type}" data-path="${id}" value="${escapeAttr(value)}" ${attrs}>`;
+}
+function render(){
+  buildNav();
+  document.querySelectorAll("[data-global]").forEach(el=>{
+    el.value=state.globals[el.dataset.global]||"";
+    el.addEventListener("input",()=>{state.globals[el.dataset.global]=el.value;debouncedSave()});
+  });
+  const main=document.getElementById("main");
+  main.innerHTML=sections.map((sec,si)=>renderSection(sec,si)).join("");
+  bindInputs();
+  syncStudentNames();
+  recalcAll();
+  updateProgress();
+}
+function renderSection(sec,si){
+  let body="";
+  if(sec.type==="students"||sec.type==="rows"){
+    const rows=state.sections[si].rows||[];
+    body=`<div class="toolbar no-print">
+      <button class="btn-success" onclick="exportCSV(${si})">📄 ส่งออก CSV หัวข้อนี้</button>
+      ${sec.type==="rows"?`<button class="btn-light" onclick="addRow(${si})">➕ เพิ่มแถว</button>`:""}
+    </div>
+    <div class="table-wrap"><table><thead><tr><th style="width:48px">ลำดับ</th>
+      ${sec.columns.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody id="tbody-${si}">
+      ${rows.map((r,ri)=>renderRow(sec,si,ri,r)).join("")}</tbody></table></div>`;
+  }else{
+    const fields=state.sections[si].fields||{};
+    body=`<div class="grid">${sec.fields.map(([key,label,type],fi)=>`
+      <div class="${type==='textarea'?'col-12':(fi<3?'col-4':'col-12')}">
+        <label>${label}</label>${fieldHTML(`${si}.fields.${key}`,type,fields[key]||"")}
+      </div>`).join("")}</div>`;
+  }
+  return `<section class="section ${si===0?'active':''}" id="section-${si}">
+    <div class="section-card">
+      <div class="section-title"><span class="num">${si+1}</span><div><h2>${sec.title}</h2><p class="hint">${sec.desc}</p></div></div>
+      ${body}
+    </div></section>`;
+}
+function renderRow(sec,si,ri,row){
+  return `<tr><td style="text-align:center;font-weight:700">${ri+1}</td>
+    ${sec.columns.map(([key,label,type])=>`<td>${fieldHTML(`${si}.rows.${ri}.${key}`,type,row[key]||"", key==="name"?'class="student-name"':"")}</td>`).join("")}
+  </tr>`;
+}
+function bindInputs(){
+  document.querySelectorAll("[data-path]").forEach(el=>{
+    el.addEventListener("input",()=>{
+      setByPath(state, el.dataset.path, el.value);
+      if(el.dataset.path.endsWith(".name")) syncStudentNamesFrom(el.dataset.path,el.value);
+      recalcAll(); debouncedSave();
+    });
+  });
+  document.getElementById("importFile").addEventListener("change",importData);
+}
+let timer;
+function debouncedSave(){clearTimeout(timer);timer=setTimeout(()=>saveState(true),450)}
+function setByPath(obj,path,val){
+  const parts=path.split("."); let cur=obj.sections;
+  // first part is section index
+  const si=+parts[0]; cur=obj.sections[si];
+  for(let i=1;i<parts.length-1;i++){cur=cur[parts[i]]}
+  cur[parts[parts.length-1]]=val;
+}
+function showSection(i){
+  document.querySelectorAll(".section").forEach((e,idx)=>e.classList.toggle("active",idx===i));
+  document.querySelectorAll(".nav-btn").forEach((e,idx)=>e.classList.toggle("active",idx===i));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function addRow(si){
+  state.sections[si].rows.push({});
+  document.getElementById(`tbody-${si}`).insertAdjacentHTML("beforeend",
+    renderRow(sections[si],si,state.sections[si].rows.length-1,{}));
+  bindInputs();saveState(false);
+}
+function syncStudentNames(){
+  const master=state.sections[0].rows;
+  for(let si=1;si<sections.length;si++){
+    if(sections[si].type==="students"){
+      state.sections[si].rows.forEach((r,i)=>{ if(!r.name && master[i]?.name) r.name=master[i].name; });
+    }
+  }
+}
+function syncStudentNamesFrom(path,value){
+  const [si,_,ri,key]=path.split(".");
+  if(+si===0 && key==="name"){
+    sections.forEach((sec,idx)=>{
+      if(sec.type==="students" && idx!==0){
+        state.sections[idx].rows[+ri].name=value;
+        const el=document.querySelector(`[data-path="${idx}.rows.${ri}.name"]`);
+        if(el) el.value=value;
+      }
+    });
+  }
+}
+function num(v){const n=parseFloat(v);return Number.isFinite(n)?n:0}
+function setAuto(si,ri,key,val){
+  state.sections[si].rows[ri][key]=String(val);
+  const el=document.querySelector(`[data-path="${si}.rows.${ri}.${key}"]`); if(el)el.value=val;
+}
+function recalcAll(){
+  // pretest section 2
+  state.sections[2].rows.forEach((r,i)=>{
+    const total=["listening","speaking","reading","writing","vocab"].reduce((a,k)=>a+num(r[k]),0);
+    setAuto(2,i,"total",total||"");
+    const level=total>=40?"ดีมาก":total>=30?"ดี":total>=20?"พอใช้":total>0?"ต้องพัฒนา":"";
+    setAuto(2,i,"level",level);
+  });
+  // gradebook section 6
+  state.sections[6].rows.forEach((r,i)=>{
+    const total=["worksheet","activity","speaking","reading","writing","posttest"].reduce((a,k)=>a+num(r[k]),0);
+    setAuto(6,i,"total",total||"");
+    const g=total>=80?"ดีเยี่ยม":total>=70?"ดี":total>=60?"พอใช้":total>0?"ต้องปรับปรุง":"";
+    setAuto(6,i,"grade",g);
+  });
+  // skills section 7
+  state.sections[7].rows.forEach((r,i)=>{
+    const total=["listening","pronunciation","fluency","vocabulary","reading","writing","confidence"].reduce((a,k)=>a+num(r[k]),0);
+    setAuto(7,i,"total",total||"");
+  });
+  // remediation section 9
+  state.sections[9].rows.forEach((r,i)=>setAuto(9,i,"progress",(r.before||r.after)?num(r.after)-num(r.before):""));
+  // compare section 10
+  state.sections[10].rows.forEach((r,i)=>{
+    const d=num(r.after)-num(r.before);
+    setAuto(10,i,"diff",(r.before||r.after)?d:"");
+    setAuto(10,i,"percent",num(r.before)>0?((d/num(r.before))*100).toFixed(1)+"%":"");
+    setAuto(10,i,"status",(r.before||r.after)?(d>0?"พัฒนา":d===0?"คงที่":"ลดลง"):"");
+  });
+}
+function exportData(){
+  saveState(true);
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json;charset=utf-8"});
+  downloadBlob(blob,`ข้อมูลสารสนเทศผู้เรียน_${new Date().toISOString().slice(0,10)}.json`);
+  toast("ส่งออกไฟล์สำรองแล้ว");
+}
+function importData(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      state=JSON.parse(reader.result);
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      location.reload();
+    }catch(err){alert("ไฟล์ข้อมูลไม่ถูกต้อง")}
+  };
+  reader.readAsText(file);
+}
+function exportCSV(si){
+  const sec=sections[si], rows=state.sections[si].rows||[];
+  const headers=["ลำดับ",...sec.columns.map(c=>c[1])];
+  const lines=[headers,...rows.map((r,i)=>[i+1,...sec.columns.map(c=>r[c[0]]||"")])]
+    .map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\ufeff"+lines],{type:"text/csv;charset=utf-8"});
+  downloadBlob(blob,`${si+1}_${sec.title}.csv`);
+}
+function downloadBlob(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function updateProgress(){
+  const fields=[...document.querySelectorAll("input[data-path],select[data-path],textarea[data-path],input[data-global]")].filter(e=>!e.readOnly);
+  const filled=fields.filter(e=>String(e.value).trim()!=="").length;
+  const pct=fields.length?Math.round(filled/fields.length*100):0;
+  document.getElementById("progressBar").style.width=pct+"%";
+  document.getElementById("progressText").textContent=`กรอกแล้ว ${filled} จาก ${fields.length} ช่อง (${pct}%)`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function escapeAttr(s){return escapeHtml(s)}
+render();
+</script>
+</body>
+</html>
